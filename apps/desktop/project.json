@@ -1,0 +1,1 @@
+{"name":"desktop","projectType":"application","sourceRoot":"apps/desktop/src","targets":{"serve":{"executor":"nx:run-commands","options":{"command":"electron .","cwd":"apps/desktop"}}}}

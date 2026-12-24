@@ -1,0 +1,7 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import type { DashboardSnapshot } from '@linguaflow/shared/types';
+@Component({ selector: 'lf-dashboard', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: `
+  <section class="grid"><article><small>Vocabulary learned</small><strong>{{ snapshot().vocabularyLearned }}</strong></article><article><small>Grammar completed</small><strong>{{ snapshot().grammarCompleted }}</strong></article><article><small>Study today (UTC)</small><strong>{{ snapshot().dailyStudyMinutes }} min</strong></article><article><small>Daily goal</small><strong>{{ snapshot().dailyGoalMinutes }} min</strong></article><article><small>Quiz average</small><strong>{{ snapshot().quizAverage === null ? 'No results yet' : snapshot().quizAverage + '%' }}</strong></article><article><small>CEFR level</small><strong>{{ snapshot().cefrLevel ?? 'Not assessed' }}</strong></article><article><small>IELTS target</small><strong>{{ snapshot().ieltsTargetBand ?? 'Not set' }}</strong></article></section>
+`,
+  styles: [`.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}.card,article{padding:1.25rem;border:1px solid var(--border);border-radius:1rem;background:var(--surface)}strong{display:block;font-size:1.5rem;margin-top:.5rem}small{color:var(--muted)}`] })
+export class DashboardComponent { readonly snapshot = input.required<DashboardSnapshot>(); }

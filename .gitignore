@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.nx/
+.angular/
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+release/
+supabase/.temp/

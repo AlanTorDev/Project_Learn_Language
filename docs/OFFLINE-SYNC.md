@@ -1,0 +1,3 @@
+# Offline sync contract
+
+SQLite repositories write a local entity change and an outbox row in one transaction. Each outbox row has a UUID mutation ID, account ID, entity type, operation, payload, and client timestamp. The main process—not an Angular component—drains it when online. Supabase accepts each mutation idempotently, stores it in `sync_mutations`, and returns a server version. A conflict uses last-write-wins only for user preference/progress fields; authored content uses explicit review when revisions diverge. Tombstones handle deletions until every active device has acknowledged them.

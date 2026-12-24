@@ -1,0 +1,32 @@
+create type public.quiz_question_type as enum ('multiple_choice','fill_blank','true_false','sentence_correction','sentence_reordering','matching','vocabulary_definition');
+create table public.questions (id uuid primary key default gen_random_uuid(), language_id uuid not null references public.languages(id) on delete restrict, grammar_lesson_id uuid references public.grammar_lessons(id) on delete set null, question_type public.quiz_question_type not null, prompt text not null, explanation text not null, cefr_level text check(cefr_level in ('A1','A2','B1','B2','C1','C2')), difficulty public.difficulty_level not null default 'medium', origin public.content_origin not null default 'seed', status public.content_status not null default 'draft', owner_id uuid references public.profiles(id) on delete cascade, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+create index questions_generator on public.questions(language_id,status,cefr_level,question_type);
+create table public.question_options (id uuid primary key default gen_random_uuid(), question_id uuid not null references public.questions(id) on delete cascade, content text not null, position smallint not null, unique(question_id,position));
+create table public.question_answer_keys (question_id uuid primary key references public.questions(id) on delete cascade, answer jsonb not null, created_at timestamptz not null default now());
+create table public.quizzes (id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade, language_id uuid not null references public.languages(id) on delete restrict, name text not null, question_count smallint not null check(question_count between 1 and 100), time_limit_seconds integer check(time_limit_seconds between 30 and 7200), created_at timestamptz not null default now());
+create table public.quiz_questions (quiz_id uuid not null references public.quizzes(id) on delete cascade, question_id uuid not null references public.questions(id) on delete restrict, position smallint not null, primary key(quiz_id,question_id), unique(quiz_id,position));
+create table public.quiz_attempts (id uuid primary key default gen_random_uuid(), quiz_id uuid not null references public.quizzes(id) on delete cascade, user_id uuid not null references public.profiles(id) on delete cascade, started_at timestamptz not null default now(), submitted_at timestamptz, score numeric(5,2), created_at timestamptz not null default now());
+create table public.quiz_answers (attempt_id uuid not null references public.quiz_attempts(id) on delete cascade, question_id uuid not null references public.questions(id) on delete restrict, submitted_answer jsonb not null, is_correct boolean, answered_at timestamptz not null default now(), primary key(attempt_id,question_id));
+alter table public.questions enable row level security; alter table public.question_options enable row level security; alter table public.question_answer_keys enable row level security; alter table public.quizzes enable row level security; alter table public.quiz_questions enable row level security; alter table public.quiz_attempts enable row level security; alter table public.quiz_answers enable row level security;
+create policy "read published questions" on public.questions for select using(status='published' or owner_id=auth.uid());
+create policy "read available options" on public.question_options for select using(exists(select 1 from public.questions q where q.id=question_id and (q.status='published' or q.owner_id=auth.uid())));
+create policy "own quizzes" on public.quizzes for select using(user_id=auth.uid()); create policy "own quiz links" on public.quiz_questions for select using(exists(select 1 from public.quizzes q where q.id=quiz_id and q.user_id=auth.uid())); create policy "own attempts" on public.quiz_attempts for select using(user_id=auth.uid()); create policy "own answers" on public.quiz_answers for select using(exists(select 1 from public.quiz_attempts a where a.id=attempt_id and a.user_id=auth.uid()));
+create trigger questions_updated_at before update on public.questions for each row execute procedure public.set_updated_at();
+
+insert into public.questions(id,language_id,grammar_lesson_id,question_type,prompt,explanation,cefr_level,status) values ('d1111111-1111-1111-1111-111111111111','11111111-1111-1111-1111-111111111111','b1111111-1111-1111-1111-111111111111','multiple_choice','Choose the correct verb: They ___ ready.','Use are with they.','A1','published') on conflict do nothing;
+insert into public.question_options(question_id,content,position) values ('d1111111-1111-1111-1111-111111111111','is',0),('d1111111-1111-1111-1111-111111111111','are',1),('d1111111-1111-1111-1111-111111111111','am',2) on conflict do nothing;
+insert into public.question_answer_keys(question_id,answer) values ('d1111111-1111-1111-1111-111111111111','{"optionIndex":1}') on conflict do nothing;
+
+create or replace function public.create_quiz_attempt(target_language_id uuid, requested_count smallint default 10, requested_cefr text default null)
+returns uuid language plpgsql security definer set search_path=public as $$
+declare new_quiz_id uuid; new_attempt_id uuid; available_count integer;
+begin
+  if requested_count not between 1 and 100 then raise exception 'Invalid question count'; end if;
+  select count(*) into available_count from public.questions q where q.language_id=target_language_id and q.status='published' and (requested_cefr is null or q.cefr_level=requested_cefr);
+  if available_count < requested_count then raise exception 'Not enough published questions for this selection'; end if;
+  insert into public.quizzes(user_id,language_id,name,question_count) values(auth.uid(),target_language_id,'Practice quiz',requested_count) returning id into new_quiz_id;
+  insert into public.quiz_questions(quiz_id,question_id,position) select new_quiz_id,q.id,row_number() over(order by random())-1 from (select id from public.questions where language_id=target_language_id and status='published' and (requested_cefr is null or cefr_level=requested_cefr) order by random() limit requested_count) q;
+  insert into public.quiz_attempts(quiz_id,user_id) values(new_quiz_id,auth.uid()) returning id into new_attempt_id;
+  return new_attempt_id;
+end; $$;
+revoke all on function public.create_quiz_attempt(uuid,smallint,text) from public; grant execute on function public.create_quiz_attempt(uuid,smallint,text) to authenticated;

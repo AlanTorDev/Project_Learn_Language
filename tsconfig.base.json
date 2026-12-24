@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true, "noImplicitOverride": true, "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true, "noImplicitReturns": true,
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "baseUrl": ".", "ignoreDeprecations": "6.0",
+    "useDefineForClassFields": false, "skipLibCheck": true,
+    "paths": {
+      "@linguaflow/shared/types": ["libs/shared/types/src/index.ts"],
+      "@linguaflow/shared/validation": ["libs/shared/validation/src/index.ts"],
+      "@linguaflow/core/domain": ["libs/core/domain/src/index.ts"],
+      "@linguaflow/core/application": ["libs/core/application/src/index.ts"],
+      "@linguaflow/features/dashboard": ["libs/features/dashboard/src/index.ts"],
+      "@linguaflow/features/vocabulary": ["libs/features/vocabulary/src/index.ts"],
+      "@linguaflow/infrastructure/supabase": ["libs/infrastructure/supabase/src/index.ts"]
+    }
+  }
+}

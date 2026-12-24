@@ -1,0 +1,1 @@
+{"name":"@linguaflow/desktop","private":true,"main":"dist/main.js","build":{"appId":"com.linguaflow.desktop","files":["dist/**"]}}

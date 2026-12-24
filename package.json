@@ -1,0 +1,40 @@
+{
+  "name": "linguaflow",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "dev:web": "nx serve web",
+    "build:web": "nx build web",
+    "preview:web": "node scripts/preview-web.mjs",
+    "test": "vitest run",
+    "lint": "nx run-many -t lint",
+    "desktop:dev": "nx run desktop:serve"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@nx/angular": "^24.1.1",
+    "@nx/js": "^24.1.1",
+    "@nx/workspace": "^24.1.1",
+    "@types/node": "^24.0.0",
+    "electron": "^45.8.0",
+    "electron-builder": "^26.0.0",
+    "nx": "^24.1.1",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.0.0"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.3.3",
+    "@angular/common": "^22.3.3",
+    "@angular/compiler": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "@angular/router": "^22.3.3",
+    "@supabase/supabase-js": "^2.0.0",
+    "better-sqlite3": "^12.0.0",
+    "rxjs": "^7.8.0",
+    "zod": "^4.0.0"
+  }
+}
